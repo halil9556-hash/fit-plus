@@ -3,7 +3,6 @@ import { FoodAnalysis } from "../types";
 const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
-// API anahtarı girilmediyse uygulamanın hata vermemesi için örnek veri
 function getDemoAnalysis(foodName: string): FoodAnalysis {
   return {
     id: Date.now().toString(),
@@ -38,9 +37,8 @@ export async function analyzeFood(params: {
   text?: string;
   imageBase64?: string;
 }): Promise<FoodAnalysis> {
-  // Anahtar yoksa veya değiştirilmediyse direkt demo verisi dön
   if (!GEMINI_API_KEY || GEMINI_API_KEY.includes("BURAYA_")) {
-    await new Promise((resolve) => setTimeout(resolve, 1000)); // Gerçekçi bekleme hissi
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     return getDemoAnalysis(params.text || "Taratılan Besin");
   }
 
@@ -75,7 +73,6 @@ Kullanıcının verdiği besini analiz et ve SADECE geçerli bir JSON nesnesi d�
 ${params.text ? `Kullanıcının yazdığı besin: ${params.text}` : "Fotoğraftaki besini tanı ve analiz et."}
 `;
 
-  // İsteğe metin ve (varsa) fotoğrafı ekle
   const parts: any[] = [{ text: prompt }];
   if (params.imageBase64) {
     parts.push({
@@ -108,7 +105,6 @@ ${params.text ? `Kullanıcının yazdığı besin: ${params.text}` : "Fotoğraft
     throw new Error("Yapay zekadan boş yanıt döndü.");
   }
 
-  // Olası markdown kalıntılarını temizle ve JSON'a çevir
   const cleanJson = rawText.replace(/```json|```/g, "").trim();
   const parsed = JSON.parse(cleanJson);
 

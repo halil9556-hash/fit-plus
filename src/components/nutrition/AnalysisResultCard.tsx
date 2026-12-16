@@ -10,7 +10,7 @@ interface Props {
 export function AnalysisResultCard({ analysis }: Props) {
   return (
     <View style={styles.wrapper}>
-      {/* Başlık ve Kalori Özeti */}
+      {/* Başlık ve Makro Özeti */}
       <View style={styles.card}>
         <Text style={styles.foodName}>{analysis.foodName}</Text>
         <Text style={styles.serving}>{analysis.servingSize}</Text>
@@ -37,7 +37,7 @@ export function AnalysisResultCard({ analysis }: Props) {
         </View>
       </View>
 
-      {/* Vücutta Ne Değişiklik Olur? */}
+      {/* Vücuttaki Etkileri */}
       <View style={styles.card}>
         <View style={styles.sectionHeader}>
           <Ionicons
@@ -71,7 +71,7 @@ export function AnalysisResultCard({ analysis }: Props) {
         ))}
       </View>
 
-      {/* Ne Zaman ve Nasıl Tüketilmeli? */}
+      {/* İdeal Tüketim Zamanı */}
       <View style={styles.card}>
         <View style={styles.sectionHeader}>
           <Ionicons
