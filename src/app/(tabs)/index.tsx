@@ -1,12 +1,25 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AuthModal } from "../../components/ui/AuthModal";
 import { Theme } from "../../constants/theme";
+import { useAuth } from "../../context/AuthContext";
 import { getTodayKey, useJournal } from "../../context/JournalContext";
 
 const DAILY_CALORIE_GOAL = 2200;
 
 export default function HomeScreen() {
   const { getJournal } = useJournal();
+  const { user, signOut } = useAuth();
+  const [authVisible, setAuthVisible] = useState(false);
+
   const todayJournal = getJournal(getTodayKey());
 
   const totals = todayJournal.meals.reduce(
@@ -33,8 +46,44 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        <Text style={styles.header}>Günlük Özet</Text>
-        <Text style={styles.subtitle}>Bugünkü beslenme ve denge durumun</Text>
+        {/* Üst Başlık ve Hesap Butonu */}
+        <View style={styles.topRow}>
+          <View>
+            <Text style={styles.header}>
+              {user ? `Merhaba, ${user.displayName}` : "Günlük Özet"}
+            </Text>
+            <Text style={styles.subtitle}>
+              Bugünkü beslenme ve denge durumun
+            </Text>
+          </View>
+
+          {user ? (
+            <TouchableOpacity style={styles.accountBtn} onPress={signOut}>
+              <Ionicons
+                name="log-out-outline"
+                size={18}
+                color={Theme.colors.textSecondary}
+              />
+              <Text style={styles.accountBtnText}>Çıkış</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={[styles.accountBtn, styles.loginBtn]}
+              onPress={() => setAuthVisible(true)}
+            >
+              <Ionicons
+                name="person-outline"
+                size={16}
+                color={Theme.colors.accent}
+              />
+              <Text
+                style={[styles.accountBtnText, { color: Theme.colors.accent }]}
+              >
+                Giriş
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
         {/* Kalori ve Makro Kartı */}
         <View style={styles.card}>
@@ -93,6 +142,8 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      <AuthModal visible={authVisible} onClose={() => setAuthVisible(false)} />
     </SafeAreaView>
   );
 }
@@ -106,16 +157,41 @@ const styles = StyleSheet.create({
     padding: Theme.spacing.md,
     paddingBottom: 40,
   },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: Theme.spacing.lg,
+  },
   header: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: "700",
     color: Theme.colors.textPrimary,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: Theme.colors.textSecondary,
     marginTop: 4,
-    marginBottom: Theme.spacing.lg,
+  },
+  accountBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: Theme.colors.surface,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  loginBtn: {
+    borderColor: Theme.colors.accent,
+    backgroundColor: Theme.colors.accentSoft,
+  },
+  accountBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: Theme.colors.textSecondary,
   },
   card: {
     backgroundColor: Theme.colors.surface,
