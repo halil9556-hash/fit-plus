@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# Fit-Plus (NutriLog) — Akıllı Beslenme, Derin Analiz ve Topluluk Uygulaması
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Sadece kalori saymanın ötesine geçen; tüketilen besinlerin vücuttaki fizyolojik etkilerini, faydalarını ve ideal tüketim zamanlarını yapay zeka ile analiz eden, kişisel besin defteri ve sporcu topluluğu forumunu tek çatı altında toplayan karanlık temalı mobil uygulama.
 
-## Get started
+## Öne Çıkan Özellikler
 
-1. Install dependencies
+- **Derin Besin Analizi (AI):** Metin veya fotoğraf üzerinden yalnızca kalori/makro değil; besinin vücuttaki etkilerini, nelere iyi geldiğini, ideal tüketim zamanını ve dikkat edilmesi gereken noktaları listeler.
+- **Kişisel Besin Defteri:** Günler arası geçiş yapabilme, öğün bazlı (Kahvaltı, Öğle, Akşam, Ara Öğün) kayıt tutma ve güne özel serbest notlar ekleme.
+- **Canlı Günlük Özet:** Günlük kalori hedefi ilerleme çubuğu, anlık makro toplamları ve o gün tüketilen besinlerin vücut etkileri özeti.
+- **Topluluk & Forum:** Beslenme, spor, tarif ve tavsiye kategorilerinde filtreleme, yeni konu açma, beğeni ve yorum sistemi.
+- **Göz Yormayan Karanlık Arayüz:** Tam siyah yerine mat kömür (`#0D0F12`) ve koyu arduvaz (`#161A20`) tonlarıyla tasarlanmış minimalist kullanıcı deneyimi.
+- **Otomatik Demo / Yerel Mod:** API anahtarları girilmeden de tüm ekranlar yerel depolama (`AsyncStorage`) ve örnek analiz verileriyle sorunsuz test edilebilir.
 
-   ```bash
-   npm install
-   ```
+## Teknoloji Yığını
 
-2. Start the app
+- **Framework:** React Native (Expo) + TypeScript
+- **Navigasyon:** Expo Router (Dosya Tabanlı Yönlendirme)
+- **Yapay Zeka:** Google Gemini API (`gemini-2.5-flash`)
+- **Backend & Auth:** Supabase (PostgreSQL + Row Level Security)
+- **Yerel Depolama:** `@react-native-async-storage/async-storage`
+- **Medya:** `expo-image-picker`
 
-   ```bash
-   npx expo start
-   ```
+## Klasör Mimarisi
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+fit-plus/
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx          # Ana Provider ve Stack sarmalayıcısı
+│   │   └── (tabs)/              # Alt sekme ekranları (Özet, Tara, Defter, Forum)
+│   ├── components/
+│   │   ├── forum/               # PostCard, CreatePostModal
+│   │   ├── nutrition/           # AnalysisResultCard
+│   │   └── ui/                  # AuthModal
+│   ├── constants/
+│   │   └── theme.ts             # Karanlık tema renk ve boşluk sabitleri
+│   ├── context/                 # AuthContext, JournalContext, ForumContext
+│   ├── services/                # aiService.ts, supabase.ts
+│   └── types/                   # TypeScript veri modelleri
+├── supabase/
+│   └── schema.sql               # Supabase veritabanı tablo ve RLS şeması
+└── .env.example                 # Ortam değişkenleri şablonu
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
