@@ -33,11 +33,24 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="index"
+        options={{
+          title: "Özet",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="stats-chart-outline"
+              size={size}
+              color={color as string}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="scan"
         options={{
           title: "Tara",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color as string} />
+            <Ionicons name="scan-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -46,7 +59,7 @@ export default function TabLayout() {
         options={{
           title: "Defter",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color as string} />
+            <Ionicons name="book-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -55,7 +68,11 @@ export default function TabLayout() {
         options={{
           title: "Forum",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color as string} />
+            <Ionicons
+              name="chatbubbles-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
