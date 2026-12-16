@@ -1,42 +1,98 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Theme } from "../../constants/theme";
+import { getTodayKey, useJournal } from "../../context/JournalContext";
+
+const DAILY_CALORIE_GOAL = 2200;
 
 export default function HomeScreen() {
+  const { getJournal } = useJournal();
+  const todayJournal = getJournal(getTodayKey());
+
+  const totals = todayJournal.meals.reduce(
+    (acc, item) => ({
+      calories: acc.calories + item.food.macros.calories,
+      protein: acc.protein + item.food.macros.protein,
+      carbs: acc.carbs + item.food.macros.carbs,
+      fat: acc.fat + item.food.macros.fat,
+    }),
+    { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  );
+
+  const progressPercent = Math.min(
+    100,
+    Math.round((totals.calories / DAILY_CALORIE_GOAL) * 100),
+  );
+  const recentEffects = todayJournal.meals
+    .flatMap((m) => m.food.bodyEffects)
+    .slice(0, 3);
+
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.header}>Günlük Özet</Text>
-      <Text style={styles.subtitle}>Bugünkü beslenme ve denge durumun</Text>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
+        <Text style={styles.header}>Günlük Özet</Text>
+        <Text style={styles.subtitle}>Bugünkü beslenme ve denge durumun</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Alınan Kalori</Text>
-        <Text style={styles.calorieValue}>
-          0 <Text style={styles.calorieUnit}>/ 2200 kcal</Text>
-        </Text>
+        {/* Kalori ve Makro Kartı */}
+        <View style={styles.card}>
+          <Text style={styles.cardLabel}>Alınan Kalori</Text>
+          <Text style={styles.calorieValue}>
+            {totals.calories}{" "}
+            <Text style={styles.calorieUnit}>/ {DAILY_CALORIE_GOAL} kcal</Text>
+          </Text>
 
-        <View style={styles.macroRow}>
-          <View style={styles.macroBox}>
-            <Text style={styles.macroLabel}>Protein</Text>
-            <Text style={styles.macroValue}>0g</Text>
+          <View style={styles.progressTrack}>
+            <View
+              style={[styles.progressFill, { width: `${progressPercent}%` }]}
+            />
           </View>
-          <View style={styles.macroBox}>
-            <Text style={styles.macroLabel}>Karb</Text>
-            <Text style={styles.macroValue}>0g</Text>
-          </View>
-          <View style={styles.macroBox}>
-            <Text style={styles.macroLabel}>Yağ</Text>
-            <Text style={styles.macroValue}>0g</Text>
+
+          <View style={styles.macroRow}>
+            <View style={styles.macroBox}>
+              <Text style={styles.macroLabel}>Protein</Text>
+              <Text style={styles.macroValue}>{totals.protein}g</Text>
+            </View>
+            <View style={styles.macroBox}>
+              <Text style={styles.macroLabel}>Karb</Text>
+              <Text style={styles.macroValue}>{totals.carbs}g</Text>
+            </View>
+            <View style={styles.macroBox}>
+              <Text style={styles.macroLabel}>Yağ</Text>
+              <Text style={styles.macroValue}>{totals.fat}g</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Günün Vücut Notu</Text>
-        <Text style={styles.placeholderText}>
-          Henüz bir besin taratmadın. Yediklerini ekledikçe vücuduna etkileri
-          burada özetlenecek.
-        </Text>
-      </View>
+        {/* Günün Vücut Özeti */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Bugünkü Vücut Etkileri</Text>
+          {recentEffects.length === 0 ? (
+            <Text style={styles.placeholderText}>
+              Henüz bir besin kaydetmedin. Yediklerini deftere ekledikçe
+              vücuduna etkileri burada özetlenecek.
+            </Text>
+          ) : (
+            recentEffects.map((effect, idx) => (
+              <Text key={idx} style={styles.bulletText}>
+                • {effect}
+              </Text>
+            ))
+          )}
+        </View>
+
+        {/* Günün Notu Önizleme */}
+        {todayJournal.dailyNotes.length > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Bugünün Notu</Text>
+            <Text style={styles.placeholderText}>
+              {todayJournal.dailyNotes}
+            </Text>
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -45,7 +101,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Theme.colors.background,
+  },
+  scroll: {
     padding: Theme.spacing.md,
+    paddingBottom: 40,
   },
   header: {
     fontSize: 26,
@@ -87,6 +146,18 @@ const styles = StyleSheet.create({
     fontWeight: "400",
     color: Theme.colors.textMuted,
   },
+  progressTrack: {
+    height: 8,
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderRadius: Theme.radius.full,
+    overflow: "hidden",
+    marginBottom: Theme.spacing.sm,
+  },
+  progressFill: {
+    height: "100%",
+    backgroundColor: Theme.colors.accent,
+    borderRadius: Theme.radius.full,
+  },
   macroRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -113,5 +184,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Theme.colors.textSecondary,
     lineHeight: 20,
+  },
+  bulletText: {
+    fontSize: 14,
+    color: Theme.colors.textSecondary,
+    lineHeight: 21,
+    marginBottom: 6,
   },
 });

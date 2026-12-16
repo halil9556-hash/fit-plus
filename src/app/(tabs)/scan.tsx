@@ -15,15 +15,26 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AnalysisResultCard } from "../../components/nutrition/AnalysisResultCard";
 import { Theme } from "../../constants/theme";
+import { getTodayKey, useJournal } from "../../context/JournalContext";
 import { analyzeFood } from "../../services/aiService";
-import { FoodAnalysis } from "../../types";
+import { FoodAnalysis, MealType } from "../../types";
+
+const MEAL_OPTIONS: { key: MealType; label: string }[] = [
+  { key: "kahvalti", label: "Kahvaltı" },
+  { key: "ogle", label: "Öğle" },
+  { key: "aksam", label: "Akşam" },
+  { key: "ara_ogun", label: "Ara Öğün" },
+];
 
 export default function ScanScreen() {
+  const { addMeal } = useJournal();
   const [foodQuery, setFoodQuery] = useState("");
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FoodAnalysis | null>(null);
+  const [selectedMeal, setSelectedMeal] = useState<MealType>("ogle");
+  const [addedToJournal, setAddedToJournal] = useState(false);
 
   const pickImage = async (useCamera: boolean) => {
     try {
@@ -69,6 +80,7 @@ export default function ScanScreen() {
 
     setLoading(true);
     setResult(null);
+    setAddedToJournal(false);
     try {
       const analysis = await analyzeFood({
         text: foodQuery.trim() || undefined,
@@ -82,11 +94,18 @@ export default function ScanScreen() {
     }
   };
 
+  const handleAddToJournal = () => {
+    if (!result) return;
+    addMeal(getTodayKey(), selectedMeal, result);
+    setAddedToJournal(true);
+  };
+
   const clearSelection = () => {
     setFoodQuery("");
     setImageUri(null);
     setImageBase64(undefined);
     setResult(null);
+    setAddedToJournal(false);
   };
 
   return (
@@ -100,7 +119,6 @@ export default function ScanScreen() {
           Kaloriden fazlası: vücuttaki etkileri, faydaları ve ideal zamanlama
         </Text>
 
-        {/* Metin Girişi */}
         <View style={styles.inputBox}>
           <TextInput
             style={styles.input}
@@ -120,7 +138,6 @@ export default function ScanScreen() {
           )}
         </View>
 
-        {/* Kamera ve Galeri Butonları */}
         <View style={styles.photoActions}>
           <TouchableOpacity
             style={styles.secondaryBtn}
@@ -147,7 +164,6 @@ export default function ScanScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Seçilen Fotoğraf Önizlemesi */}
         {imageUri && (
           <Image
             source={{ uri: imageUri }}
@@ -156,7 +172,6 @@ export default function ScanScreen() {
           />
         )}
 
-        {/* Analiz Et Butonu */}
         <TouchableOpacity
           style={[styles.primaryBtn, loading && styles.disabledBtn]}
           onPress={handleAnalyze}
@@ -176,8 +191,63 @@ export default function ScanScreen() {
           )}
         </TouchableOpacity>
 
-        {/* Analiz Sonucu */}
-        {result && <AnalysisResultCard analysis={result} />}
+        {result && (
+          <>
+            <AnalysisResultCard analysis={result} />
+
+            {/* Deftere Ekleme Alanı */}
+            <View style={styles.logCard}>
+              <Text style={styles.logTitle}>Bugünün Defterine Ekle</Text>
+              <View style={styles.mealChips}>
+                {MEAL_OPTIONS.map((opt) => {
+                  const active = selectedMeal === opt.key;
+                  return (
+                    <TouchableOpacity
+                      key={opt.key}
+                      style={[styles.chip, active && styles.chipActive]}
+                      onPress={() => setSelectedMeal(opt.key)}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <TouchableOpacity
+                style={[styles.addBtn, addedToJournal && styles.addedBtn]}
+                onPress={handleAddToJournal}
+                disabled={addedToJournal}
+              >
+                <Ionicons
+                  name={
+                    addedToJournal ? "checkmark-circle" : "add-circle-outline"
+                  }
+                  size={18}
+                  color={
+                    addedToJournal
+                      ? Theme.colors.accent
+                      : Theme.colors.background
+                  }
+                />
+                <Text
+                  style={[
+                    styles.addBtnText,
+                    addedToJournal && styles.addedBtnText,
+                  ]}
+                >
+                  {addedToJournal ? "Deftere Eklendi" : "Deftere Kaydet"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -268,5 +338,67 @@ const styles = StyleSheet.create({
     color: Theme.colors.background,
     fontSize: 15,
     fontWeight: "700",
+  },
+  logCard: {
+    marginTop: Theme.spacing.md,
+    backgroundColor: Theme.colors.surface,
+    borderColor: Theme.colors.border,
+    borderWidth: 1,
+    borderRadius: Theme.radius.md,
+    padding: Theme.spacing.md,
+  },
+  logTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: Theme.colors.textPrimary,
+    marginBottom: 12,
+  },
+  mealChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 14,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: Theme.radius.full,
+    backgroundColor: Theme.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+  },
+  chipActive: {
+    backgroundColor: Theme.colors.accentSoft,
+    borderColor: Theme.colors.accent,
+  },
+  chipText: {
+    fontSize: 13,
+    color: Theme.colors.textSecondary,
+  },
+  chipTextActive: {
+    color: Theme.colors.accent,
+    fontWeight: "600",
+  },
+  addBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: Theme.colors.info,
+    borderRadius: Theme.radius.md,
+    paddingVertical: 13,
+  },
+  addedBtn: {
+    backgroundColor: Theme.colors.accentSoft,
+    borderWidth: 1,
+    borderColor: Theme.colors.accent,
+  },
+  addBtnText: {
+    color: Theme.colors.background,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  addedBtnText: {
+    color: Theme.colors.accent,
   },
 });
