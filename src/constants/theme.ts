@@ -1,6 +1,6 @@
 export const Theme = {
   colors: {
-    background: "#A5D6A7",
+    background: "#0F1115",
     surface: "#161A20",
     surfaceElevated: "#1E232B",
     border: "#262C36",
