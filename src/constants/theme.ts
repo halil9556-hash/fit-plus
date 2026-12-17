@@ -1,19 +1,18 @@
 export const Theme = {
   colors: {
-    background: '#0D0F12',      // Ana arka plan (Mat kömür)
-    surface: '#161A20',         // Kartlar ve paneller
-    surfaceElevated: '#1E232B', // Vurgulu kartlar / inputlar
-    border: '#262C36',          // İnce, göz yormayan ayırıcı çizgiler
-    
-    textPrimary: '#E5E7EB',     // Kırık beyaz (saf beyaz gibi parlamaz)
-    textSecondary: '#9CA3AF',   // Alt başlıklar ve açıklamalar
-    textMuted: '#6B7280',       // Tarihler, ipuçları
+    background: "#A5D6A7",
+    surface: "#161A20",
+    surfaceElevated: "#1E232B",
+    border: "#262C36",
+    textPrimary: "#E5E7EB",
+    textSecondary: "#9CA3AF",
+    textMuted: "#6B7280",
 
-    accent: '#4ADE80',          // Mat adaçayı yeşili (sağlık / pozitif etki)
-    accentSoft: 'rgba(74, 222, 128, 0.12)',
-    info: '#38BDF8',            // Soluk buz mavisi (bilgi / zamanlama)
-    warning: '#FBBF24',         // Sıcak kehribar (dikkat / uyarı)
-    danger: '#F87171',          // Mat mercan (aşırı tüketim / hata)
+    accent: "#4ADE80",
+    accentSoft: "rgba(74, 222, 128, 0.12)",
+    info: "#38BDF8",
+    warning: "#FBBF24",
+    danger: "#F87171",
   },
   spacing: {
     xs: 4,
